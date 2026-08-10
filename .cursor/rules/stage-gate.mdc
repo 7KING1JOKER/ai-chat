@@ -1,0 +1,25 @@
+---
+description: 阶段验收闸门。未过 checklist 不进下一阶段；未到阶段5不 merge main。
+alwaysApply: true
+---
+
+# 阶段闸门
+
+## 阶段内
+- 子任务走工作流循环，无需确认
+- 阶段内全自动
+
+## 阶段验收（每阶段结束）
+5 项 checklist 全过才输出验收报告：
+- [ ] 子任务全过工作流循环
+- [ ] L1 tsc+eslint 零 error
+- [ ] L2 vitest 全绿
+- [ ] L3 浏览器手测通过
+- [ ] summary 文档已同步
+
+全过 -> 等待用户「确认进入阶段N+1」
+
+## 上线闸门（阶段5后）
+- 仅用户回复「确认上线」才 merge main + tag
+- 禁止未经确认 merge main
+- 禁止 force push

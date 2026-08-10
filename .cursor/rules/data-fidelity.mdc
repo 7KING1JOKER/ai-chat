@@ -1,0 +1,23 @@
+---
+description: 数据忠实。以实现方案+源码为准，禁止臆造模块/字段/接口。
+alwaysApply: true
+---
+
+# 数据忠实
+
+## 权威来源（按优先级）
+1. AI-Chat项目实现方案.md
+2. 实际源码扫描 src/ server/
+3. summary/ 知识库
+4. readme.md
+
+## 禁止
+- 编造实现方案中不存在的模块、组件、API 字段
+- 硬套通用 Vue 模板，忽略差异化设计
+- 臆造 DeepSeek 不支持的参数
+- 覆盖已存在的 summary 文档（除非代码确实改了）
+
+## 必须
+- 改代码前先读对应 summary 页面文档 + 实现方案章节
+- 连带修改自行分析，如更优直接改，如有风险换方案
+- 每个组件/composable/util 都有对应 summary 文档

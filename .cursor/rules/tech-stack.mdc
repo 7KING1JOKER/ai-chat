@@ -1,0 +1,28 @@
+---
+description: AI-Chat 技术栈硬约束。写任何代码前遵守。
+alwaysApply: true
+---
+
+# 技术栈约束
+
+## TypeScript
+- strict 模式，禁 any（SSE 解析等明确边界可标注例外）
+- 用 interface 定义 API 契约，禁用未类型化的对象
+
+## SSE 流式
+- 用原生 fetch + ReadableStream，**不引 fetch-event-source**（除非用户要求）
+- 必须支持 reasoning_content / content 双通道，不可拼接
+- reasoner 模型不传 temperature
+
+## Markdown 渲染
+- 流式渲染用 requestAnimationFrame 节流 + 封口段落增量解析
+- **禁用 setTimeout 防抖**（已被 rAF 方案取代）
+- 解析逻辑放 Web Worker
+
+## 安全
+- API Key 只存在于 server/ 环境变量，前端代码零硬编码
+- 代理层逐块透传，禁整包缓冲
+
+## 依赖
+- 包管理器固定 pnpm
+- Node 20+
