@@ -112,9 +112,9 @@ watch(
           />
         </div>
 
-        <!-- token 计数（调试用，正式版本移除） -->
+        <!-- token 计数 -->
         <div
-          v-if="msg.tokenCount > 0 && msg.id !== messages[messages.length - 1]?.id"
+          v-if="msg.tokenCount > 0 && !(isLoading && msg.id === messages[messages.length - 1]?.id)"
           class="chat__bubble-tokens"
         >
           ≈{{ msg.tokenCount }} tokens
@@ -307,7 +307,7 @@ watch(
   flex: 1;
   resize: none;
   max-height: 160px;
-  padding: var(--spacing-md);
+  padding: var(--spacing-sm);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
@@ -329,7 +329,7 @@ watch(
 
 .chat__send,
 .chat__stop {
-  padding: var(--spacing-md) var(--spacing-xl);
+  padding: var(--spacing-sm) var(--spacing-md);
   border-radius: var(--radius-md);
   font-weight: 500;
   transition: var(--transition-theme);

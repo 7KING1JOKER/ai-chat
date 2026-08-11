@@ -79,7 +79,12 @@ defineExpose({ currentPrompt })
 
 .prompt-templates__toggle {
   position: relative;
-  padding: var(--spacing-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   font-size: 16px;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
