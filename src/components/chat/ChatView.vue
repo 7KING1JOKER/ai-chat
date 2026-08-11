@@ -299,7 +299,7 @@ watch(
   display: flex;
   align-items: flex-end;
   gap: var(--spacing-md);
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md);
   border-top: 1px solid var(--color-border);
 }
 

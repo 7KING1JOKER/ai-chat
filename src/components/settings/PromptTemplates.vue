@@ -110,10 +110,10 @@ defineExpose({ currentPrompt })
   border-radius: var(--radius-md);
   min-width: 260px;
   position: absolute;
-  bottom: 100%;
-  left: 0;
-  margin-bottom: var(--spacing-sm);
-  z-index: 10;
+  top: 100%;
+  right: 0;
+  margin-top: var(--spacing-sm);
+  z-index: 100;
   box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.15));
 }
 
