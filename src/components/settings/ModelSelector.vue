@@ -1,36 +1,45 @@
 <script setup lang="ts">
 import { useStorage } from '@vueuse/core'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
-interface ModelOption {
-  id: string
-  name: string
-  desc: string
-  noTemperature?: boolean
-}
+import ModelConfigDialog from '@/components/settings/ModelConfigDialog.vue'
+import type { ModelConfig } from '@/types/model-config'
 
-const MODELS: ModelOption[] = [
-  { id: 'deepseek-chat', name: 'DeepSeek V3', desc: '通用对话模型' },
-  { id: 'deepseek-reasoner', name: 'DeepSeek R1', desc: '推理增强 · 思考过程可见', noTemperature: true },
-]
-
-/** 当前模型 id（持久化到 localStorage） */
+/** 用户配置的模型列表 */
+const configs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
+/** 当前选中的模型（存 modelId） */
 const modelId = useStorage<string>('ai-chat-model', 'deepseek-chat')
 
-const currentModel = computed(() => MODELS.find((m) => m.id === modelId.value))
+const showDialog = ref(false)
+
+/** 当前模型配置（可能不存在，说明尚未配置） */
+const currentConfig = computed(() => configs.value.find((c) => c.modelId === modelId.value))
+/** 是否有已配置的模型 */
+const hasConfigs = computed(() => configs.value.length > 0)
 </script>
 
 <template>
   <div class="model-selector">
     <label class="model-selector__label">模型</label>
-    <select v-model="modelId" class="model-selector__select">
-      <option v-for="m in MODELS" :key="m.id" :value="m.id">
-        {{ m.name }}
+    <select v-if="hasConfigs" v-model="modelId" class="model-selector__select">
+      <option v-for="cfg in configs" :key="cfg.id" :value="cfg.modelId">
+        {{ cfg.name }}
       </option>
     </select>
-    <p v-if="currentModel?.noTemperature" class="model-selector__hint">
-      💡 该模型不支持 temperature 参数，思考过程将在对话中展示
+    <p v-else class="model-selector__empty">尚未配置模型</p>
+
+    <p v-if="currentConfig?.noTemperature" class="model-selector__hint">
+      💡 该模型不支持 temperature
     </p>
+    <p v-if="currentConfig?.apiKey" class="model-selector__hint">
+      🔑 使用自定义 API Key
+    </p>
+
+    <button class="model-selector__manage-btn" @click="showDialog = true">
+      管理模型…
+    </button>
+
+    <ModelConfigDialog v-if="showDialog" @close="showDialog = false" />
   </div>
 </template>
 
@@ -58,10 +67,27 @@ const currentModel = computed(() => MODELS.find((m) => m.id === modelId.value))
   font-size: 13px;
 }
 
+.model-selector__empty {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
 .model-selector__hint {
   margin: 2px 0 0;
   font-size: 11px;
   color: var(--color-text-tertiary);
   line-height: 1.4;
+}
+
+.model-selector__manage-btn {
+  margin-top: var(--spacing-xs);
+  font-size: 12px;
+  color: var(--color-primary);
+  text-align: left;
+}
+
+.model-selector__manage-btn:hover {
+  text-decoration: underline;
 }
 </style>

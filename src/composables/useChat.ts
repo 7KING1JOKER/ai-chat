@@ -4,6 +4,7 @@ import { useStorage } from '@vueuse/core'
 import { streamChat } from '@/api/chat'
 import { updateConversation } from '@/db/conversation-store'
 import { addMessage, updateMessageContent } from '@/db/message-store'
+import type { ModelConfig } from '@/types/model-config'
 import type { Message } from '@/types/message'
 import { estimateTokenCount, estimateTokens } from '@/utils/token-counter'
 /**
@@ -18,7 +19,11 @@ export function useChat() {
   const isLoading = ref(false)
   const abortController = shallowRef<AbortController | null>(null)
   const currentModel = useStorage<string>('ai-chat-model', 'deepseek-chat')
-  const isReasoningModel = computed(() => currentModel.value === 'deepseek-reasoner')
+  const modelConfigs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
+  /** 当前模型的 API 配置 */
+  const currentModelConfig = computed(() =>
+    modelConfigs.value.find((m) => m.modelId === currentModel.value),
+  )
 
   // ========== 设置会话（外部 useConversations 调用） ==========
   function setConversation(id: string, msgs: Message[]): void {
@@ -113,7 +118,13 @@ export function useChat() {
 
       try {
         for await (const chunk of streamChat(
-          { conversationId: conversationId.value, messages: ctx, model: currentModel.value, ...(isReasoningModel.value ? {} : {}) },
+          {
+            conversationId: conversationId.value,
+            messages: ctx,
+            model: currentModel.value,
+            ...(currentModelConfig.value?.apiUrl ? { apiUrl: currentModelConfig.value.apiUrl } : {}),
+            ...(currentModelConfig.value?.apiKey ? { apiKey: currentModelConfig.value.apiKey } : {}),
+          },
           abortController.value.signal,
         )) {
           if (chunk.type === 'reasoning') {

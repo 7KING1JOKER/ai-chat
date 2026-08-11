@@ -7,6 +7,10 @@ export interface ChatRequest {
   temperature?: number
   maxTokens?: number
   enableReasoning?: boolean
+  /** 阶段4.7: 每请求自定义 API 地址（代理优先使用） */
+  apiUrl?: string
+  /** 阶段4.7: 每请求自定义 API Key（代理优先使用） */
+  apiKey?: string
 }
 
 /**
