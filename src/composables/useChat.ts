@@ -4,6 +4,7 @@ import { streamChat } from '@/api/chat'
 import { updateConversation } from '@/db/conversation-store'
 import { addMessage, updateMessageContent } from '@/db/message-store'
 import type { Message } from '@/types/message'
+import { estimateTokenCount, estimateTokens } from '@/utils/token-counter'
 /**
  * 核心对话 composable（对应实现方案 §5.3）
  * - 发送消息 / SSE 流式接收 / 中断 / 落库
@@ -23,6 +24,33 @@ export function useChat() {
     if (isLoading.value) stopGenerating()
     conversationId.value = id
     messages.value = msgs
+  }
+
+  // ========== 滑动窗口裁剪（阶段3：§5.3） ==========
+  /** DeepSeek V3 默认上下文窗口（token 上限） */
+  const MAX_CONTEXT_TOKENS = 8_000
+
+  /**
+   * 滑动窗口裁剪：当累计 Token 超过限制时，从最早的消息对开始移除
+   * 始终保留 system prompt（role === 'system'）
+   */
+  function trimContext(msgs: Message[]): Message[] {
+    let tokens = estimateTokens(msgs)
+
+    // 找到第一条非 system 消息（修剪起点）
+    let trimStart = msgs.findIndex((m) => m.role !== 'system')
+    if (trimStart === -1) trimStart = 0
+
+    while (tokens > MAX_CONTEXT_TOKENS && trimStart < msgs.length - 1) {
+      const removed = msgs[trimStart]
+      tokens -= removed.accurateTokens
+        ? removed.accurateTokens.prompt + removed.accurateTokens.completion
+        : (removed.tokenCount || estimateTokenCount(removed.content))
+      trimStart++
+    }
+
+    // 保留至少一条已修剪消息作为上下文缓冲
+    return msgs.slice(Math.max(0, trimStart - 1))
   }
 
   // ========== 发送消息 ==========
@@ -69,10 +97,13 @@ export function useChat() {
     for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
       if (abortController.value?.signal.aborted) break
 
-      // 每次重试重建上下文（含已收到的部分 AI 回复，避免重复生成）
+      // 每次重试重建上下文
+      // 首先滑动窗口裁剪超限旧消息（始终保留 system prompt，再裁剪最早的消息对）
+      const sliced = messages.value.slice(0, -1) // 排除最后的 assistant 占位
+      const trimmed = trimContext(sliced)
       const ctx = [
         ...(systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : []),
-        ...messages.value.slice(0, -1).map((m) => ({
+        ...trimmed.map((m) => ({
           role: m.role as 'user' | 'assistant',
           content: m.content,
         })),

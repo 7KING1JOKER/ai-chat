@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 
+import MarkdownRenderer from '@/components/common/MarkdownRenderer.vue'
 import StreamingText from '@/components/common/StreamingText.vue'
+import PromptTemplates from '@/components/settings/PromptTemplates.vue'
 import { useConversations } from '@/composables/useConversations'
 import { useChat } from '@/composables/useChat'
 
@@ -10,6 +12,7 @@ const { isLoading, setConversation, sendMessage, stopGenerating, messages } = us
 
 const inputText = ref('')
 const messagesEl = ref<HTMLElement>()
+const promptRef = ref<{ currentPrompt: string } | null>(null)
 
 // 会话切换时同步消息到 useChat
 watch(
@@ -29,7 +32,8 @@ async function handleSend(): Promise<void> {
   const text = inputText.value.trim()
   if (!text || isLoading.value || !currentConversationId.value) return
   inputText.value = ''
-  await sendMessage(text, currentConversation.value?.systemPrompt || undefined)
+  const systemPrompt = promptRef.value?.currentPrompt || currentConversation.value?.systemPrompt || undefined
+  await sendMessage(text, systemPrompt)
   await scrollToBottom()
 }
 
@@ -58,6 +62,7 @@ watch(
   <main class="chat">
     <header class="chat__header">
       <span class="chat__title">{{ currentConversation?.title ?? 'AI Chat' }}</span>
+      <PromptTemplates ref="promptRef" />
     </header>
 
     <div ref="messagesEl" class="chat__messages">
@@ -93,8 +98,15 @@ watch(
         </details>
 
         <div class="chat__bubble-content">
+          <!-- assistant 消息使用 Markdown 渲染（含代码高亮 + 复制按钮） -->
+          <MarkdownRenderer
+            v-if="msg.role === 'assistant'"
+            :content="msg.content"
+            :is-streaming="isLoading && msg.id === messages[messages.length - 1]?.id"
+          />
+          <!-- user 消息保持纯文本（支持流式光标） -->
           <StreamingText
-            v-if="msg.content || msg.id === messages[messages.length - 1]?.id"
+            v-else-if="msg.content || msg.id === messages[messages.length - 1]?.id"
             :content="msg.content"
             :is-streaming="isLoading && msg.id === messages[messages.length - 1]?.id"
           />
