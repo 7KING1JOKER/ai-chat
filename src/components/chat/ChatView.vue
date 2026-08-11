@@ -89,10 +89,15 @@ watch(
           {{ msg.role === 'user' ? '我' : msg.role === 'assistant' ? 'AI' : '系统' }}
         </div>
 
-        <!-- reasoning 思考过程（可折叠） -->
+        <!-- reasoning 思考过程（可折叠，阶段4增强） -->
         <details v-if="msg.reasoning" class="chat__reasoning">
           <summary class="chat__reasoning-summary">
-            思考过程（{{ msg.reasoning.length }} 字）
+            <template v-if="isLoading && msg.id === messages[messages.length - 1]?.id">
+              思考中…（{{ msg.reasoning.length }} 字）
+            </template>
+            <template v-else>
+              思考过程（{{ msg.tokenCount || msg.reasoning.length }} tokens）
+            </template>
           </summary>
           <pre class="chat__reasoning-body">{{ msg.reasoning }}</pre>
         </details>
@@ -112,12 +117,13 @@ watch(
           />
         </div>
 
-        <!-- token 计数 -->
-        <div
-          v-if="msg.tokenCount > 0 && !(isLoading && msg.id === messages[messages.length - 1]?.id)"
-          class="chat__bubble-tokens"
-        >
-          ≈{{ msg.tokenCount }} tokens
+        <div class="chat__bubble-meta">
+          <span v-if="msg.tokenCount > 0 && !(isLoading && msg.id === messages[messages.length - 1]?.id)" class="chat__bubble-tokens">
+            ≈{{ msg.tokenCount }} tokens
+          </span>
+          <span class="chat__bubble-time" :title="new Date(msg.createdAt).toLocaleString()">
+            {{ new Date(msg.createdAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) }}
+          </span>
         </div>
       </div>
     </div>
@@ -215,6 +221,9 @@ watch(
   display: flex;
   flex-direction: column;
   max-width: 80%;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+  animation: fadeInUp 0.3s ease-out both;
 }
 
 .chat__bubble--user {
@@ -264,7 +273,7 @@ watch(
   color: var(--color-text-secondary);
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 200px;
+  max-height: 300px;
   overflow-y: auto;
 }
 
@@ -288,11 +297,22 @@ watch(
   border-bottom-left-radius: var(--radius-sm);
 }
 
+.chat__bubble-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+  padding: 0 var(--spacing-sm);
+}
+
 .chat__bubble-tokens {
   font-size: 11px;
   color: var(--color-text-tertiary);
-  margin-top: var(--spacing-xs);
-  padding: 0 var(--spacing-sm);
+}
+
+.chat__bubble-time {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
 }
 
 .chat__input {

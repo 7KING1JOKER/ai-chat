@@ -163,3 +163,26 @@ a {
 *::-webkit-scrollbar-thumb:hover {
   background: var(--color-text-tertiary);
 }
+
+/* ---------------- 动画 ---------------- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 768px) {
+  .app-layout__sidebar {
+    display: none;
+  }
+
+  .chat__bubble {
+    max-width: 90%;
+  }
+}

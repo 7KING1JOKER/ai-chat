@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
+import SearchBar from '@/components/sidebar/SearchBar.vue'
 import { useConversations } from '@/composables/useConversations'
 import { useTheme } from '@/composables/useTheme'
 
@@ -34,6 +35,8 @@ async function handleRemove(id: string, e: Event): Promise<void> {
       <span class="sidebar__logo">AI Chat</span>
       <button class="sidebar__new-btn" title="新建会话" @click="handleNew">+</button>
     </header>
+
+    <SearchBar />
 
     <nav class="sidebar__list">
       <div v-if="conversations.length === 0" class="sidebar__empty">

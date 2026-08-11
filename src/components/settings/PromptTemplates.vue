@@ -2,12 +2,16 @@
 import { useStorage } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
+import ModelSelector from '@/components/settings/ModelSelector.vue'
+
 /** 内建模板 */
 const PRESETS = [
   { id: '', name: '无（默认）', content: '' },
   { id: 'code', name: '代码助手', content: '你是一名经验丰富的软件工程师。回答问题时请提供清晰、可运行的代码示例，并解释关键设计决策。' },
   { id: 'writing', name: '写作助手', content: '你是一名专业的文字编辑。请帮助改进文本的清晰度、语法和风格，保持原意不变。' },
   { id: 'translate', name: '翻译助手', content: '你是一名专业翻译。请将用户输入的内容翻译为目标语言，保持语义准确、表达自然。' },
+  { id: 'sql', name: 'SQL 助手', content: '你是一名数据库专家。请根据用户需求编写高效、安全的 SQL 语句，并解释查询逻辑。优先使用标准 SQL 语法，必要时标注数据库方言差异。' },
+  { id: 'teacher', name: '教师/解释者', content: '你是一名耐心的教师。请用通俗易懂的方式解释复杂概念，使用类比和实例帮助理解。鼓励提问，逐步深入。' },
   { id: 'custom', name: '自定义…', content: '' },
 ]
 
@@ -41,6 +45,8 @@ defineExpose({ currentPrompt })
     </button>
 
     <div v-if="showEditor" class="prompt-templates__panel">
+      <ModelSelector />
+
       <label class="prompt-templates__label">System Prompt</label>
       <select
         v-model="selectedId"

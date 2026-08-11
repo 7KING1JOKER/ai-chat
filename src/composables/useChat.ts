@@ -1,4 +1,5 @@
-import { ref, shallowRef, triggerRef } from 'vue'
+import { computed, ref, shallowRef, triggerRef } from 'vue'
+import { useStorage } from '@vueuse/core'
 
 import { streamChat } from '@/api/chat'
 import { updateConversation } from '@/db/conversation-store'
@@ -16,7 +17,8 @@ export function useChat() {
   const messages = shallowRef<Message[]>([])
   const isLoading = ref(false)
   const abortController = shallowRef<AbortController | null>(null)
-  const currentModel = ref<string>('deepseek-chat')
+  const currentModel = useStorage<string>('ai-chat-model', 'deepseek-chat')
+  const isReasoningModel = computed(() => currentModel.value === 'deepseek-reasoner')
 
   // ========== 设置会话（外部 useConversations 调用） ==========
   function setConversation(id: string, msgs: Message[]): void {
@@ -111,7 +113,7 @@ export function useChat() {
 
       try {
         for await (const chunk of streamChat(
-          { conversationId: conversationId.value, messages: ctx, model: currentModel.value },
+          { conversationId: conversationId.value, messages: ctx, model: currentModel.value, ...(isReasoningModel.value ? {} : {}) },
           abortController.value.signal,
         )) {
           if (chunk.type === 'reasoning') {
@@ -175,7 +177,21 @@ export function useChat() {
         updatedAt: Date.now(),
         messageCount: messages.value.length,
       })
+
+      // 阶段4: UI 消息列表上限裁剪
+      trimUIMessages()
     }
+  }
+
+  /** UI 消息列表上限 500 条，超出时移除最早的非 system 消息对 */
+  function trimUIMessages(): void {
+    const MAX_UI_MESSAGES = 500
+    if (messages.value.length <= MAX_UI_MESSAGES) return
+    const excess = messages.value.length - MAX_UI_MESSAGES
+    let start = messages.value.findIndex((m) => m.role !== 'system')
+    if (start === -1) start = 0
+    const end = Math.min(start + excess, messages.value.length - 1)
+    messages.value = messages.value.slice(end)
   }
 
   // ========== 停止生成 ==========
