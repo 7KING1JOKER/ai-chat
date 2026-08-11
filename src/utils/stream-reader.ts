@@ -93,6 +93,13 @@ export async function* createSSEIterator(
 
         try {
           const parsed = JSON.parse(data)
+
+          // 代理层 fetch 上游失败时写入 { error } 帧（200+SSE，属网络类错误，区别于 HTTP 状态错误）
+          if (parsed.error) {
+            yield { type: 'error', message: String(parsed.error) }
+            return
+          }
+
           const choice = parsed.choices?.[0]
           const delta = choice?.delta
 

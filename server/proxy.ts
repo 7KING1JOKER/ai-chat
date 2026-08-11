@@ -9,7 +9,10 @@ import { AI_API_KEY, AI_API_URL } from './config'
  */
 export async function chatProxy(req: Request, res: Response): Promise<void> {
   const controller = new AbortController()
-  req.on('close', () => {
+  // 必须监听 res 的 close（客户端断开），而非 req 的 close。
+  // Node 18+ 中 req 的 'close' 在请求体读取完成时就会触发，
+  // 会立即 abort 上游 fetch，导致每次请求都返回空 200。
+  res.on('close', () => {
     if (!res.writableEnded) controller.abort()
   })
 

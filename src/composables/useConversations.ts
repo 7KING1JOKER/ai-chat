@@ -32,7 +32,12 @@ export function useConversations() {
   /** 切换会话并加载其消息 */
   async function selectConversation(id: string): Promise<void> {
     currentConversationId.value = id
-    currentMessages.value = await getMessagesByConversation(id)
+    currentMessages.value = []
+    const msgs = await getMessagesByConversation(id)
+    // 加载期间用户可能已切换到别的会话；仅当仍选中本会话时才写入消息
+    if (currentConversationId.value === id) {
+      currentMessages.value = msgs
+    }
   }
 
   /** 新建会话并自动选中 */

@@ -1,4 +1,4 @@
-import { ref, shallowRef } from 'vue'
+import { ref, shallowRef, triggerRef } from 'vue'
 
 import { streamChat } from '@/api/chat'
 import { updateConversation } from '@/db/conversation-store'
@@ -19,6 +19,8 @@ export function useChat() {
 
   // ========== 设置会话（外部 useConversations 调用） ==========
   function setConversation(id: string, msgs: Message[]): void {
+    // 切换会话时若正在生成，先中断（避免旧流占用 isLoading、浪费 token）
+    if (isLoading.value) stopGenerating()
     conversationId.value = id
     messages.value = msgs
   }
@@ -53,7 +55,11 @@ export function useChat() {
 
     const patchAssistant = (patch: Partial<Message>): void => {
       const idx = messages.value.findIndex((m) => m.id === assistantMsg.id)
-      if (idx !== -1) messages.value[idx] = { ...messages.value[idx], ...patch }
+      if (idx !== -1) {
+        // shallowRef 不深层追踪数组元素，原地替换后必须 triggerRef 才能触发渲染
+        messages.value[idx] = { ...messages.value[idx], ...patch }
+        triggerRef(messages)
+      }
     }
 
     // 断线重连：指数退避（2s→4s→8s，最多 3 次重试，实现方案 §7 Q2）
@@ -89,8 +95,13 @@ export function useChat() {
             accurateTokens = { prompt: chunk.promptTokens, completion: chunk.completionTokens }
           }
           if (chunk.type === 'error') {
-            patchAssistant({ content: `❌ 错误：${chunk.message}` })
-            break
+            // HTTP 状态错误（鉴权/参数/限流，message 以 "HTTP " 开头）不可恢复，直接提示
+            if (chunk.message.startsWith('HTTP ')) {
+              patchAssistant({ content: `❌ 错误：${chunk.message}` })
+              break
+            }
+            // 网络类错误（断网/上游不可达）-> 抛出，进入 catch 的指数退避重连
+            throw new Error(chunk.message)
           }
           if (chunk.type === 'done') break
         }
@@ -111,6 +122,10 @@ export function useChat() {
           content: `${fullContent}\n\n⏳ 连接断开，${delay / 1000}s 后重试（${attempt + 1}/${MAX_RETRIES}）…`,
         })
         await new Promise((resolve) => setTimeout(resolve, delay))
+        // 重试从头生成：丢弃上次未完成片段，避免新旧内容拼接错乱
+        fullContent = ''
+        fullReasoning = ''
+        accurateTokens = undefined
         abortController.value = new AbortController()
       }
     }

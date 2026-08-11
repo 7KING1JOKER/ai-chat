@@ -13,8 +13,9 @@ const messagesEl = ref<HTMLElement>()
 
 // 会话切换时同步消息到 useChat
 watch(
-  () => currentConversationId.value,
-  (id) => {
+  [currentConversationId, currentMessages],
+  () => {
+    const id = currentConversationId.value
     if (id) setConversation(id, [...currentMessages.value])
     else {
       setConversation('', [])

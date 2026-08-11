@@ -54,6 +54,15 @@ describe('stream-reader', () => {
     expect((chunks[0] as SSEError).message).toContain('401')
   })
 
+  it('代理层 {error} 帧（200+SSE，断网场景）返回 error chunk', async () => {
+    const body = 'data: {"error":"fetch failed"}\n\n'
+    const chunks = []
+    for await (const c of createSSEIterator(mockResponse(body, 200))) chunks.push(c)
+    expect(chunks).toHaveLength(1)
+    expect(chunks[0].type).toBe('error')
+    expect((chunks[0] as SSEError).message).toBe('fetch failed')
+  })
+
   it('多行 SSE 正确拆分', async () => {
     const body = [
       'data: {"choices":[{"delta":{"content":"a"}}]}\n\n',
