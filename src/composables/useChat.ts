@@ -173,6 +173,8 @@ export function useChat() {
         reasoning: finalMsg.reasoning,
         accurateTokens: finalMsg.accurateTokens,
       })
+      // 同步内存中的 tokenCount（DB 已写，UI 需显示）
+      if (accurateTokens) patchAssistant({ tokenCount: accurateTokens.completion })
       await updateConversation(conversationId.value, {
         updatedAt: Date.now(),
         messageCount: messages.value.length,
