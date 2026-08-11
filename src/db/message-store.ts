@@ -1,5 +1,6 @@
 import type { AccurateTokens, Message } from '@/types/message'
 
+import { estimateTokenCount } from '@/utils/token-counter'
 import { getDB } from './index'
 
 /** 按会话获取消息，按 createdAt 升序 */
@@ -61,18 +62,4 @@ export async function deleteMessage(id: string): Promise<void> {
   await db.delete('messages', id)
 }
 
-/**
- * Token 估算（简化版，阶段3 抽到 utils/token-counter.ts 增强）
- * 中文 ~1.5 字符/token，英文/数字 ~4 字符/token
- */
-function estimateTokenCount(text: string): number {
-  let tokens = 0
-  for (const char of text) {
-    if (/[一-鿿]/.test(char)) {
-      tokens += 1.5
-    } else {
-      tokens += 0.25
-    }
-  }
-  return Math.ceil(tokens)
-}
+/* estimateTokenCount 已抽出到 @/utils/token-counter（阶段2 useChat 共享） */

@@ -1,0 +1,153 @@
+import { ref, shallowRef } from 'vue'
+
+import { streamChat } from '@/api/chat'
+import { updateConversation } from '@/db/conversation-store'
+import { addMessage, updateMessageContent } from '@/db/message-store'
+import type { Message } from '@/types/message'
+/**
+ * 核心对话 composable（对应实现方案 §5.3）
+ * - 发送消息 / SSE 流式接收 / 中断 / 落库
+ * - 滑动窗口裁剪与 regenerate 阶段3 实现
+ */
+export function useChat() {
+  // ========== 状态 ==========
+  const conversationId = ref<string>('')
+  const messages = shallowRef<Message[]>([])
+  const isLoading = ref(false)
+  const abortController = shallowRef<AbortController | null>(null)
+  const currentModel = ref<string>('deepseek-chat')
+
+  // ========== 设置会话（外部 useConversations 调用） ==========
+  function setConversation(id: string, msgs: Message[]): void {
+    conversationId.value = id
+    messages.value = msgs
+  }
+
+  // ========== 发送消息 ==========
+  async function sendMessage(content: string, systemPrompt?: string): Promise<void> {
+    if (!content.trim() || isLoading.value || !conversationId.value) return
+
+    // 1. 添加用户消息（store 生成 id/tokenCount）
+    const userMsg = await addMessage({
+      conversationId: conversationId.value,
+      role: 'user',
+      content: content.trim(),
+    })
+    messages.value = [...messages.value, userMsg]
+
+    // 2. 创建 AI 回复占位消息
+    const assistantMsg = await addMessage({
+      conversationId: conversationId.value,
+      role: 'assistant',
+      content: '',
+    })
+    messages.value = [...messages.value, assistantMsg]
+
+    // 3. 创建 AbortController（上下文在重试循环内按需重建）
+    abortController.value = new AbortController()
+    isLoading.value = true
+
+    let fullContent = ''
+    let fullReasoning = ''
+    let accurateTokens: { prompt: number; completion: number } | undefined
+
+    const patchAssistant = (patch: Partial<Message>): void => {
+      const idx = messages.value.findIndex((m) => m.id === assistantMsg.id)
+      if (idx !== -1) messages.value[idx] = { ...messages.value[idx], ...patch }
+    }
+
+    // 断线重连：指数退避（2s→4s→8s，最多 3 次重试，实现方案 §7 Q2）
+    const MAX_RETRIES = 3
+    const BACKOFF_MS = [2000, 4000, 8000]
+
+    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+      if (abortController.value?.signal.aborted) break
+
+      // 每次重试重建上下文（含已收到的部分 AI 回复，避免重复生成）
+      const ctx = [
+        ...(systemPrompt ? [{ role: 'system' as const, content: systemPrompt }] : []),
+        ...messages.value.slice(0, -1).map((m) => ({
+          role: m.role as 'user' | 'assistant',
+          content: m.content,
+        })),
+      ]
+
+      try {
+        for await (const chunk of streamChat(
+          { conversationId: conversationId.value, messages: ctx, model: currentModel.value },
+          abortController.value.signal,
+        )) {
+          if (chunk.type === 'reasoning') {
+            fullReasoning += chunk.content
+            patchAssistant({ reasoning: fullReasoning })
+          }
+          if (chunk.type === 'delta') {
+            fullContent += chunk.content
+            patchAssistant({ content: fullContent })
+          }
+          if (chunk.type === 'usage') {
+            accurateTokens = { prompt: chunk.promptTokens, completion: chunk.completionTokens }
+          }
+          if (chunk.type === 'error') {
+            patchAssistant({ content: `❌ 错误：${chunk.message}` })
+            break
+          }
+          if (chunk.type === 'done') break
+        }
+
+        if (accurateTokens) patchAssistant({ accurateTokens })
+        break // 成功，跳出重试循环
+      } catch (err: unknown) {
+        const e = err as Error
+        if (e.name === 'AbortError') break // 用户主动停止
+        if (attempt >= MAX_RETRIES) {
+          patchAssistant({
+            content: `${fullContent}\n\n❌ 连接失败（已重试${MAX_RETRIES}次）：${e.message}`,
+          })
+          break
+        }
+        const delay = BACKOFF_MS[attempt]
+        patchAssistant({
+          content: `${fullContent}\n\n⏳ 连接断开，${delay / 1000}s 后重试（${attempt + 1}/${MAX_RETRIES}）…`,
+        })
+        await new Promise((resolve) => setTimeout(resolve, delay))
+        abortController.value = new AbortController()
+      }
+    }
+
+    isLoading.value = false
+    abortController.value = null
+
+    // 落库：完整回复（含 reasoning / 精确 token）
+    const finalMsg = messages.value.find((m) => m.id === assistantMsg.id)
+    if (finalMsg) {
+      await updateMessageContent(assistantMsg.id, finalMsg.content, {
+        reasoning: finalMsg.reasoning,
+        accurateTokens: finalMsg.accurateTokens,
+      })
+      await updateConversation(conversationId.value, {
+        updatedAt: Date.now(),
+        messageCount: messages.value.length,
+      })
+    }
+  }
+
+  // ========== 停止生成 ==========
+  function stopGenerating(): void {
+    abortController.value?.abort()
+  }
+
+  // ========== 消息数量 ==========
+  // userMsg + assistantMsg 各 call addMessage 两次，需校准
+  // 阶段3 实现 regenerate  + trimContext 滑动窗口
+
+  return {
+    conversationId,
+    messages,
+    isLoading,
+    currentModel,
+    setConversation,
+    sendMessage,
+    stopGenerating,
+  }
+}

@@ -1,7 +1,56 @@
 <script setup lang="ts">
-import { useConversations } from '@/composables/useConversations'
+import { nextTick, ref, watch } from 'vue'
 
-const { currentConversation, currentMessages } = useConversations()
+import StreamingText from '@/components/common/StreamingText.vue'
+import { useConversations } from '@/composables/useConversations'
+import { useChat } from '@/composables/useChat'
+
+const { currentConversation, currentConversationId, currentMessages } = useConversations()
+const { isLoading, setConversation, sendMessage, stopGenerating, messages } = useChat()
+
+const inputText = ref('')
+const messagesEl = ref<HTMLElement>()
+
+// 会话切换时同步消息到 useChat
+watch(
+  () => currentConversationId.value,
+  (id) => {
+    if (id) setConversation(id, [...currentMessages.value])
+    else {
+      setConversation('', [])
+      inputText.value = ''
+    }
+  },
+  { immediate: true },
+)
+
+async function handleSend(): Promise<void> {
+  const text = inputText.value.trim()
+  if (!text || isLoading.value || !currentConversationId.value) return
+  inputText.value = ''
+  await sendMessage(text, currentConversation.value?.systemPrompt || undefined)
+  await scrollToBottom()
+}
+
+function handleKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault()
+    void handleSend()
+  }
+}
+
+async function scrollToBottom(): Promise<void> {
+  await nextTick()
+  if (messagesEl.value) messagesEl.value.scrollTop = messagesEl.value.scrollHeight
+}
+
+// 新消息时自动滚底
+watch(
+  () => messages.value.length,
+  () => {
+    void scrollToBottom()
+  },
+)
 </script>
 
 <template>
@@ -10,34 +59,80 @@ const { currentConversation, currentMessages } = useConversations()
       <span class="chat__title">{{ currentConversation?.title ?? 'AI Chat' }}</span>
     </header>
 
-    <div class="chat__messages">
-      <div v-if="currentMessages.length === 0" class="chat__empty">
+    <div ref="messagesEl" class="chat__messages">
+      <!-- 空态 -->
+      <div v-if="!currentConversationId" class="chat__empty">
         <div class="chat__empty-icon">💬</div>
-        <h2 class="chat__empty-title">
-          {{ currentConversation ? '开始一段新对话' : '选择或新建会话' }}
-        </h2>
-        <p class="chat__empty-desc">输入消息，AI 将流式回复（阶段2 接入发送）</p>
+        <h2 class="chat__empty-title">选择或新建会话</h2>
+        <p class="chat__empty-desc">在左侧边栏新建会话后开始对话</p>
+      </div>
+      <div v-else-if="messages.length === 0 && !isLoading" class="chat__empty">
+        <div class="chat__empty-icon">✨</div>
+        <h2 class="chat__empty-title">开始对话</h2>
+        <p class="chat__empty-desc">发送第一条消息</p>
       </div>
 
+      <!-- 消息列表 -->
       <div
-        v-for="msg in currentMessages"
+        v-for="msg in messages"
         :key="msg.id"
         class="chat__bubble"
         :class="`chat__bubble--${msg.role}`"
       >
-        <div class="chat__bubble-role">{{ msg.role === 'user' ? '我' : 'AI' }}</div>
-        <div class="chat__bubble-content">{{ msg.content }}</div>
+        <div class="chat__bubble-role">
+          {{ msg.role === 'user' ? '我' : msg.role === 'assistant' ? 'AI' : '系统' }}
+        </div>
+
+        <!-- reasoning 思考过程（可折叠） -->
+        <details v-if="msg.reasoning" class="chat__reasoning">
+          <summary class="chat__reasoning-summary">
+            思考过程（{{ msg.reasoning.length }} 字）
+          </summary>
+          <pre class="chat__reasoning-body">{{ msg.reasoning }}</pre>
+        </details>
+
+        <div class="chat__bubble-content">
+          <StreamingText
+            v-if="msg.content || msg.id === messages[messages.length - 1]?.id"
+            :content="msg.content"
+            :is-streaming="isLoading && msg.id === messages[messages.length - 1]?.id"
+          />
+        </div>
+
+        <!-- token 计数（调试用，正式版本移除） -->
+        <div
+          v-if="msg.tokenCount > 0 && msg.id !== messages[messages.length - 1]?.id"
+          class="chat__bubble-tokens"
+        >
+          ≈{{ msg.tokenCount }} tokens
+        </div>
       </div>
     </div>
 
     <footer class="chat__input">
       <textarea
+        v-model="inputText"
         class="chat__textarea"
-        placeholder="输入消息…（阶段2 接入发送）"
-        rows="1"
-        disabled
+        placeholder="输入消息…（Enter 发送，Shift+Enter 换行）"
+        :rows="1"
+        :disabled="!currentConversationId"
+        @keydown="handleKeydown"
       ></textarea>
-      <button class="chat__send" disabled>发送</button>
+      <button
+        v-if="!isLoading"
+        class="chat__send"
+        :disabled="!inputText.trim() || !currentConversationId"
+        @click="handleSend"
+      >
+        发送
+      </button>
+      <button
+        v-else
+        class="chat__stop"
+        @click="stopGenerating"
+      >
+        ⏹ 停止
+      </button>
     </footer>
   </main>
 </template>
@@ -119,6 +214,13 @@ const { currentConversation, currentMessages } = useConversations()
   align-items: flex-start;
 }
 
+.chat__bubble--system {
+  align-self: center;
+  align-items: center;
+  opacity: 0.7;
+  font-style: italic;
+}
+
 .chat__bubble-role {
   font-size: 12px;
   color: var(--color-text-tertiary);
@@ -126,12 +228,39 @@ const { currentConversation, currentMessages } = useConversations()
   padding: 0 var(--spacing-sm);
 }
 
+/* reasoning 折叠面板 */
+.chat__reasoning {
+  margin-bottom: var(--spacing-sm);
+  max-width: 100%;
+}
+
+.chat__reasoning-summary {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.chat__reasoning-body {
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--color-bg-hover);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
 .chat__bubble-content {
   padding: var(--spacing-md) var(--spacing-lg);
   border-radius: var(--radius-lg);
   white-space: pre-wrap;
   word-break: break-word;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .chat__bubble--user .chat__bubble-content {
@@ -144,6 +273,13 @@ const { currentConversation, currentMessages } = useConversations()
   background: var(--color-assistant-bubble);
   color: var(--color-assistant-bubble-text);
   border-bottom-left-radius: var(--radius-sm);
+}
+
+.chat__bubble-tokens {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  margin-top: var(--spacing-xs);
+  padding: 0 var(--spacing-sm);
 }
 
 .chat__input {
@@ -162,6 +298,9 @@ const { currentConversation, currentMessages } = useConversations()
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-elevated);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: 14px;
   transition: var(--transition-theme);
 }
 
@@ -175,13 +314,17 @@ const { currentConversation, currentMessages } = useConversations()
   cursor: not-allowed;
 }
 
-.chat__send {
+.chat__send,
+.chat__stop {
   padding: var(--spacing-md) var(--spacing-xl);
   border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: var(--color-primary-text);
   font-weight: 500;
   transition: var(--transition-theme);
+}
+
+.chat__send {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
 }
 
 .chat__send:hover:not(:disabled) {
@@ -191,5 +334,10 @@ const { currentConversation, currentMessages } = useConversations()
 .chat__send:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.chat__stop {
+  background: var(--color-danger);
+  color: #fff;
 }
 </style>
