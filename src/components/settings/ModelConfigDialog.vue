@@ -8,7 +8,7 @@ import { MODEL_PRESETS } from '@/types/model-config'
 const emit = defineEmits<{ close: [] }>()
 
 const configs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
-const currentModelId = useStorage<string>('ai-chat-model', 'deepseek-chat')
+const currentModelId = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
 
 /** 当前编辑中的配置（null = 浏览列表） */
 const editing = ref<ModelConfig | null>(null)

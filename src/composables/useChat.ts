@@ -18,7 +18,7 @@ export function useChat() {
   const messages = shallowRef<Message[]>([])
   const isLoading = ref(false)
   const abortController = shallowRef<AbortController | null>(null)
-  const currentModel = useStorage<string>('ai-chat-model', 'deepseek-chat')
+  const currentModel = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
   const modelConfigs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
   /** 当前模型的 API 配置 */
   const currentModelConfig = computed(() =>

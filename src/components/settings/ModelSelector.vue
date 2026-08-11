@@ -8,7 +8,7 @@ import type { ModelConfig } from '@/types/model-config'
 /** 用户配置的模型列表 */
 const configs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
 /** 当前选中的模型（存 modelId） */
-const modelId = useStorage<string>('ai-chat-model', 'deepseek-chat')
+const modelId = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
 
 const showDialog = ref(false)
 
