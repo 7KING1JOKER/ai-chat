@@ -82,6 +82,7 @@ async function handleRemove(id: string, e: Event): Promise<void> {
   height: 100%;
   background: var(--color-bg-sidebar);
   transition: var(--transition-theme);
+  position: relative;
 }
 
 .sidebar__header {
@@ -121,6 +122,7 @@ async function handleRemove(id: string, e: Event): Promise<void> {
   flex: 1;
   overflow-y: auto;
   padding: var(--spacing-sm);
+  padding-bottom: calc(var(--spacing-sm) + 48px); /* footer 高度 */
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -203,11 +205,16 @@ async function handleRemove(id: string, e: Event): Promise<void> {
 }
 
 .sidebar__footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  height: 52px;
+  height: 48px;
   padding: 0 var(--spacing-md);
   border-top: 1px solid var(--color-border);
+  background: var(--color-bg-sidebar);
 }
 
 .sidebar__theme-btn {

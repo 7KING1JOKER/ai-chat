@@ -181,6 +181,7 @@ watch(
   height: 100%;
   background: var(--color-bg);
   transition: var(--transition-theme);
+  position: relative;
 }
 
 .chat__header {
@@ -226,6 +227,7 @@ watch(
   flex: 1;
   overflow-y: auto;
   padding: var(--spacing-xl);
+  padding-bottom: calc(var(--spacing-xl) + 48px); /* footer 高度 */
   display: flex;
   flex-direction: column;
   gap: var(--spacing-lg);
@@ -365,12 +367,17 @@ watch(
 }
 
 .chat__input {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  min-height: 52px;
-  padding: var(--spacing-sm) var(--spacing-md);
+  height: 48px;
+  padding: 0 var(--spacing-md);
   border-top: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
 .chat__textarea {
