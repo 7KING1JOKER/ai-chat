@@ -24,6 +24,8 @@ export function useChat() {
   const currentModelConfig = computed(() =>
     modelConfigs.value.find((m) => m.modelId === currentModel.value),
   )
+  /** 是否已配置至少一个可用模型 */
+  const hasModel = computed(() => modelConfigs.value.length > 0)
 
   // ========== 设置会话（外部 useConversations 调用） ==========
   function setConversation(id: string, msgs: Message[]): void {
@@ -221,6 +223,7 @@ export function useChat() {
     messages,
     isLoading,
     currentModel,
+    hasModel,
     setConversation,
     sendMessage,
     stopGenerating,

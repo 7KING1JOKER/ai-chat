@@ -8,7 +8,7 @@ import { useConversations } from '@/composables/useConversations'
 import { useChat } from '@/composables/useChat'
 
 const { currentConversation, currentConversationId, currentMessages } = useConversations()
-const { isLoading, setConversation, sendMessage, stopGenerating, messages } = useChat()
+const { isLoading, hasModel, setConversation, sendMessage, stopGenerating, messages } = useChat()
 
 const inputText = ref('')
 const messagesEl = ref<HTMLElement>()
@@ -132,9 +132,9 @@ watch(
       <textarea
         v-model="inputText"
         class="chat__textarea"
-        placeholder="输入消息…（Enter 发送，Shift+Enter 换行）"
         :rows="1"
-        :disabled="!currentConversationId"
+        :disabled="!currentConversationId || !hasModel"
+        :placeholder="!hasModel ? '请先在 ⚙️ 中配置模型' : '输入消息…（Enter 发送，Shift+Enter 换行）'"
         @keydown="handleKeydown"
       ></textarea>
       <button
