@@ -7,6 +7,10 @@ import { addMessage, updateMessageContent } from '@/db/message-store'
 import type { ModelConfig } from '@/types/model-config'
 import type { Message } from '@/types/message'
 import { estimateTokenCount, estimateTokens } from '@/utils/token-counter'
+
+/** 当前选中模型（模块级单例，ModelSelector 共享同一 ref） */
+export const currentModel = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
+
 /**
  * 核心对话 composable（对应实现方案 §5.3）
  * - 发送消息 / SSE 流式接收 / 中断 / 落库
@@ -18,7 +22,7 @@ export function useChat() {
   const messages = shallowRef<Message[]>([])
   const isLoading = ref(false)
   const abortController = shallowRef<AbortController | null>(null)
-  const currentModel = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
+  // 模块级单例：ModelSelector 需共享同一个 ref 实例（否则选模型不同步）
   const modelConfigs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
   /** 当前模型的 API 配置 */
   const currentModelConfig = computed(() =>

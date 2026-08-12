@@ -2,13 +2,13 @@
 import { useStorage } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
+import { currentModel } from '@/composables/useChat'
 import type { ModelConfig } from '@/types/model-config'
 import { MODEL_PRESETS } from '@/types/model-config'
 
 const emit = defineEmits<{ close: [] }>()
 
 const configs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
-const currentModelId = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
 
 /** 当前编辑中的配置（null = 浏览列表） */
 const editing = ref<ModelConfig | null>(null)
@@ -57,8 +57,8 @@ function saveEdit(): void {
   } else {
     configs.value = configs.value.map((c) => (c.id === cfg.id ? cfg : c))
     // 如果修改的是当前模型，确保 modelId 同步
-    if (currentModelId.value === cfg.modelId) {
-      currentModelId.value = cfg.modelId
+    if (currentModel.value === cfg.modelId) {
+      currentModel.value = cfg.modelId
     }
   }
   editing.value = null
@@ -67,8 +67,8 @@ function saveEdit(): void {
 function deleteConfig(cfg: ModelConfig): void {
   configs.value = configs.value.filter((c) => c.id !== cfg.id)
   // 如果删的是当前模型，切到第一个
-  if (currentModelId.value === cfg.modelId && configs.value.length > 0) {
-    currentModelId.value = configs.value[0].modelId
+  if (currentModel.value === cfg.modelId && configs.value.length > 0) {
+    currentModel.value = configs.value[0].modelId
   }
 }
 
@@ -95,7 +95,7 @@ function cancelEdit(): void {
           v-for="cfg in configs"
           :key="cfg.id"
           class="config-item"
-          :class="{ 'config-item--active': cfg.modelId === currentModelId }"
+          :class="{ 'config-item--active': cfg.modelId === currentModel }"
         >
           <div class="config-item__info">
             <span class="config-item__name">{{ cfg.name }}</span>

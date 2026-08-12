@@ -2,18 +2,17 @@
 import { useStorage } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
+import { currentModel } from '@/composables/useChat'
 import ModelConfigDialog from '@/components/settings/ModelConfigDialog.vue'
 import type { ModelConfig } from '@/types/model-config'
 
 /** 用户配置的模型列表 */
 const configs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
-/** 当前选中的模型（存 modelId） */
-const modelId = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
 
 const showDialog = ref(false)
 
 /** 当前模型配置（可能不存在，说明尚未配置） */
-const currentConfig = computed(() => configs.value.find((c) => c.modelId === modelId.value))
+const currentConfig = computed(() => configs.value.find((c) => c.modelId === currentModel.value))
 /** 是否有已配置的模型 */
 const hasConfigs = computed(() => configs.value.length > 0)
 </script>
@@ -21,7 +20,7 @@ const hasConfigs = computed(() => configs.value.length > 0)
 <template>
   <div class="model-selector">
     <label class="model-selector__label">模型</label>
-    <select v-if="hasConfigs" v-model="modelId" class="model-selector__select">
+    <select v-if="hasConfigs" v-model="currentModel" class="model-selector__select">
       <option v-for="cfg in configs" :key="cfg.id" :value="cfg.modelId">
         {{ cfg.name }}
       </option>
