@@ -53,8 +53,18 @@
   /* 字体 */
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
 
+  /* 字体层级（阶段6.5） */
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+
   /* 过渡 */
   --transition-theme: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+  /* 按钮 */
+  --btn-transition: transform 0.1s ease;
 }
 
 [data-theme='dark'] {
@@ -176,13 +186,33 @@ a {
   }
 }
 
+/* ---------------- 全局交互（阶段6.5+6.6） ---------------- */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+  transition: var(--btn-transition);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ---------------- 骨架屏 shimmer（阶段6.4） ---------------- */
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--color-bg-hover) 25%, var(--color-bg-elevated) 50%, var(--color-bg-hover) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 768px) {
-  .app-layout__sidebar {
-    display: none;
-  }
-
   .chat__bubble {
-    max-width: 90%;
+    max-width: 92%;
   }
 }

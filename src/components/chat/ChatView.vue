@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 
+defineEmits<{ toggleSidebar: [] }>()
+
 import MarkdownRenderer from '@/components/common/MarkdownRenderer.vue'
 import StreamingText from '@/components/common/StreamingText.vue'
 import PromptTemplates from '@/components/settings/PromptTemplates.vue'
@@ -46,7 +48,9 @@ function handleKeydown(e: KeyboardEvent): void {
 
 async function scrollToBottom(): Promise<void> {
   await nextTick()
-  if (messagesEl.value) messagesEl.value.scrollTop = messagesEl.value.scrollHeight
+  if (messagesEl.value) {
+    messagesEl.value.scrollTo({ top: messagesEl.value.scrollHeight, behavior: 'smooth' })
+  }
 }
 
 // 新消息时自动滚底
@@ -61,6 +65,7 @@ watch(
 <template>
   <main class="chat">
     <header class="chat__header">
+      <button class="chat__hamburger" title="菜单" @click="$emit('toggleSidebar')">☰</button>
       <span class="chat__title">{{ currentConversation?.title ?? 'AI Chat' }}</span>
       <PromptTemplates ref="promptRef" />
     </header>
@@ -70,12 +75,12 @@ watch(
       <div v-if="!currentConversationId" class="chat__empty">
         <div class="chat__empty-icon">💬</div>
         <h2 class="chat__empty-title">选择或新建会话</h2>
-        <p class="chat__empty-desc">在左侧边栏新建会话后开始对话</p>
+        <p class="chat__empty-desc">在左侧边栏点击 + 新建会话，或选择已有对话</p>
       </div>
       <div v-else-if="messages.length === 0 && !isLoading" class="chat__empty">
-        <div class="chat__empty-icon">✨</div>
+        <div class="chat__empty-icon">💬</div>
         <h2 class="chat__empty-title">开始对话</h2>
-        <p class="chat__empty-desc">发送第一条消息</p>
+        <p class="chat__empty-desc">输入第一条消息，AI 将流式回复</p>
       </div>
 
       <!-- 消息列表 -->
@@ -86,7 +91,8 @@ watch(
         :class="`chat__bubble--${msg.role}`"
       >
         <div class="chat__bubble-role">
-          {{ msg.role === 'user' ? '我' : msg.role === 'assistant' ? 'AI' : '系统' }}
+          <span class="chat__avatar">{{ msg.role === 'user' ? '👤' : '🤖' }}</span>
+          <span>{{ msg.role === 'user' ? '我' : msg.role === 'assistant' ? 'AI' : '系统' }}</span>
         </div>
 
         <!-- reasoning 思考过程（可折叠，阶段4增强） -->
@@ -103,6 +109,16 @@ watch(
         </details>
 
         <div class="chat__bubble-content">
+          <!-- typing dots：AI 正在生成但尚无内容 -->
+          <div
+            v-if="msg.role === 'assistant' && !msg.content && !msg.reasoning && isLoading && msg.id === messages[messages.length - 1]?.id"
+            class="chat__typing"
+          >
+            <span class="chat__typing-dot" style="animation-delay:0s" />
+            <span class="chat__typing-dot" style="animation-delay:0.2s" />
+            <span class="chat__typing-dot" style="animation-delay:0.4s" />
+          </div>
+
           <!-- assistant 消息使用 Markdown 渲染（含代码高亮 + 复制按钮） -->
           <MarkdownRenderer
             v-if="msg.role === 'assistant'"
@@ -141,6 +157,7 @@ watch(
         v-if="!isLoading"
         class="chat__send"
         :disabled="!inputText.trim() || !currentConversationId"
+        aria-label="发送消息"
         @click="handleSend"
       >
         发送
@@ -148,6 +165,7 @@ watch(
       <button
         v-else
         class="chat__stop"
+        aria-label="停止生成"
         @click="stopGenerating"
       >
         ⏹ 停止
@@ -168,8 +186,31 @@ watch(
 .chat__header {
   display: flex;
   align-items: center;
+  gap: var(--spacing-sm);
   padding: var(--spacing-lg);
   border-bottom: 1px solid var(--color-border);
+}
+
+.chat__hamburger {
+  display: none;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.chat__hamburger:hover {
+  background: var(--color-bg-hover);
+}
+
+@media (max-width: 768px) {
+  .chat__hamburger {
+    display: flex;
+  }
 }
 
 .chat__title {
@@ -244,10 +285,18 @@ watch(
 }
 
 .chat__bubble-role {
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
   margin-bottom: var(--spacing-xs);
   padding: 0 var(--spacing-sm);
+}
+
+.chat__avatar {
+  font-size: 16px;
+  line-height: 1;
 }
 
 /* reasoning 折叠面板 */
@@ -372,5 +421,26 @@ watch(
 .chat__stop {
   background: var(--color-danger);
   color: #fff;
+}
+
+/* ===== typing dots（首 token 等待） ===== */
+.chat__typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: var(--spacing-sm) 0;
+}
+
+.chat__typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-tertiary);
+  animation: dotPulse 1.4s ease-in-out infinite both;
+}
+
+@keyframes dotPulse {
+  0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
 }
 </style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { showToast } from '@/components/common/toast'
 import { useMarkdown } from '@/composables/useMarkdown'
 
 const props = withDefaults(
@@ -85,6 +86,7 @@ function injectCopyButtons(): void {
         await navigator.clipboard.writeText(code)
         btn.textContent = '已复制'
         btn.classList.add('code-copy-btn--copied')
+        showToast('代码已复制', 'success')
         setTimeout(() => {
           btn.textContent = '复制'
           btn.classList.remove('code-copy-btn--copied')

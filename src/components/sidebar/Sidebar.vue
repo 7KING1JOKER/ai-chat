@@ -4,6 +4,9 @@ import { onMounted } from 'vue'
 import SearchBar from '@/components/sidebar/SearchBar.vue'
 import { useConversations } from '@/composables/useConversations'
 import { useTheme } from '@/composables/useTheme'
+import { formatRelativeTime } from '@/utils/time'
+
+const emit = defineEmits<{ selectConversation: [] }>()
 
 const { theme, toggleTheme } = useTheme()
 const {
@@ -48,9 +51,10 @@ async function handleRemove(id: string, e: Event): Promise<void> {
         class="sidebar__item"
         :class="{ 'sidebar__item--active': conv.id === currentConversationId }"
         :title="conv.title"
-        @click="selectConversation(conv.id)"
+        @click="selectConversation(conv.id); emit('selectConversation')"
       >
         <span class="sidebar__item-title">{{ conv.title }}</span>
+        <span class="sidebar__item-time">{{ formatRelativeTime(conv.updatedAt) }}</span>
         <span
           class="sidebar__item-remove"
           title="删除会话"
@@ -164,6 +168,13 @@ async function handleRemove(id: string, e: Event): Promise<void> {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 13px;
+}
+
+.sidebar__item-time {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: var(--color-text-tertiary);
+  margin-right: var(--spacing-xs);
 }
 
 .sidebar__item-remove {
