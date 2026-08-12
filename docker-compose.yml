@@ -1,0 +1,10 @@
+services:
+  ai-chat:
+    build: .
+    ports:
+      - '8080:8080'
+    environment:
+      - PORT=8080
+      - AI_API_URL=https://api.deepseek.com/v1/chat/completions
+      - AI_API_KEY=${AI_API_KEY:-}
+    restart: unless-stopped
