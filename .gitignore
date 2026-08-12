@@ -17,6 +17,10 @@ server/.env
 .DS_Store
 Thumbs.db
 
+# AI 工具
+.cursor/
+.claude/
+
 # 日志
 *.log
 npm-debug.log*
