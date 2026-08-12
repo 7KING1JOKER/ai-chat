@@ -89,7 +89,8 @@ async function handleRemove(id: string, e: Event): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--spacing-lg);
+  padding: 0 var(--spacing-lg);
+  height: 52px;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -149,9 +150,10 @@ async function handleRemove(id: string, e: Event): Promise<void> {
   width: 100%;
   padding: var(--spacing-sm) var(--spacing-md);
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   text-align: left;
   color: var(--color-text-secondary);
+  font-weight: 450;
   transition: var(--transition-theme);
 }
 
@@ -161,8 +163,9 @@ async function handleRemove(id: string, e: Event): Promise<void> {
 }
 
 .sidebar__item--active {
-  background: var(--color-bg-active);
-  color: var(--color-text-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  font-weight: 500;
 }
 
 .sidebar__item-title {
@@ -195,6 +198,11 @@ async function handleRemove(id: string, e: Event): Promise<void> {
 }
 
 .sidebar__item:hover .sidebar__item-remove,
+.sidebar__item--active .sidebar__item-time,
+.sidebar__item--active .sidebar__item-remove { color: rgba(255,255,255,0.7); }
+
+.sidebar__item--active .sidebar__item-remove:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
 .sidebar__item--active .sidebar__item-remove {
   display: flex;
 }

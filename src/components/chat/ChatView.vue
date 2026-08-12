@@ -188,8 +188,10 @@ watch(
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-lg);
+  padding: 0 var(--spacing-lg);
+  height: 52px;
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
 }
 
 .chat__hamburger {
@@ -330,22 +332,26 @@ watch(
 
 .chat__bubble-content {
   padding: var(--spacing-md) var(--spacing-lg);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   white-space: pre-wrap;
   word-break: break-word;
   line-height: 1.7;
+  transition: var(--transition-fast);
 }
 
 .chat__bubble--user .chat__bubble-content {
   background: var(--color-user-bubble);
   color: var(--color-user-bubble-text);
   border-bottom-right-radius: var(--radius-sm);
+  box-shadow: var(--shadow-bubble-self);
 }
 
 .chat__bubble--assistant .chat__bubble-content {
   background: var(--color-assistant-bubble);
   color: var(--color-assistant-bubble-text);
   border-bottom-left-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-bubble);
 }
 
 .chat__bubble-meta {
@@ -384,14 +390,16 @@ watch(
   flex: 1;
   resize: none;
   max-height: 160px;
-  padding: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-elevated);
   color: var(--color-text-primary);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
   transition: var(--transition-theme);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);
 }
 
 .chat__textarea:focus {
@@ -406,10 +414,12 @@ watch(
 
 .chat__send,
 .chat__stop {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-lg);
   font-weight: 500;
+  font-size: var(--font-size-sm);
   transition: var(--transition-theme);
+  letter-spacing: 0.01em;
 }
 
 .chat__send {

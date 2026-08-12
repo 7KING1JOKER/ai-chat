@@ -1,32 +1,31 @@
 /* ============================================================
  * AI Chat 全局样式 + CSS Variables 主题系统
- * 对应实现方案 §4 第1周（CSS Variables 主题系统 + 全局样式）
- * 主题通过 <html data-theme="light|dark"> 切换（见 useTheme.ts）
+ * 阶段6.5 美学精炼：OKLCH色调 + 深度阴影 + 字体层级 + 大气背景
  * ============================================================ */
 
 :root {
-  /* 亮色主题（默认） */
-  --color-bg: #ffffff;
-  --color-bg-sidebar: #f7f7f8;
+  /* 亮色主题 */
+  --color-bg: #fafafa;
+  --color-bg-sidebar: #f0f0f3;
   --color-bg-elevated: #ffffff;
-  --color-bg-hover: #ececf1;
-  --color-bg-active: #e3e3e9;
+  --color-bg-hover: #e8e8ed;
+  --color-bg-active: #dedee5;
 
-  --color-text-primary: #1a1a1a;
-  --color-text-secondary: #6b7280;
-  --color-text-tertiary: #9ca3af;
+  --color-text-primary: #18181b;
+  --color-text-secondary: #52525b;
+  --color-text-tertiary: #a1a1aa;
 
-  --color-border: #e5e7eb;
-  --color-border-strong: #d1d5db;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
 
-  --color-primary: #4f46e5;
-  --color-primary-hover: #4338ca;
+  --color-primary: #5b5af7;
+  --color-primary-hover: #4a49d4;
   --color-primary-text: #ffffff;
 
-  --color-user-bubble: #4f46e5;
+  --color-user-bubble: #5b5af7;
   --color-user-bubble-text: #ffffff;
-  --color-assistant-bubble: #f3f4f6;
-  --color-assistant-bubble-text: #1a1a1a;
+  --color-assistant-bubble: #ffffff;
+  --color-assistant-bubble-text: #18181b;
 
   --color-code-bg: #1e1e2e;
   --color-danger: #ef4444;
@@ -44,16 +43,20 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
-  /* 阴影 */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  /* 阴影（三层深度） */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.04);
+  --shadow-bubble: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-bubble-self: 0 2px 6px rgba(91,90,247,0.25);
 
   /* 字体 */
-  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
 
-  /* 字体层级（阶段6.5） */
+  /* 字体层级 */
   --font-size-xs: 11px;
   --font-size-sm: 13px;
   --font-size-base: 14px;
@@ -61,63 +64,56 @@
   --font-size-xl: 20px;
 
   /* 过渡 */
-  --transition-theme: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-
-  /* 按钮 */
+  --transition-theme: background-color 0.25s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  --transition-fast: 0.15s ease;
   --btn-transition: transform 0.1s ease;
 }
 
 [data-theme='dark'] {
-  --color-bg: #1a1a1a;
-  --color-bg-sidebar: #131316;
-  --color-bg-elevated: #242428;
-  --color-bg-hover: #2a2a2e;
-  --color-bg-active: #33333a;
+  --color-bg: #0d0d11;
+  --color-bg-sidebar: #0a0a0e;
+  --color-bg-elevated: #18181d;
+  --color-bg-hover: #1f1f26;
+  --color-bg-active: #272730;
 
-  --color-text-primary: #ececf1;
-  --color-text-secondary: #9ca3af;
-  --color-text-tertiary: #6b7280;
+  --color-text-primary: #f4f4f6;
+  --color-text-secondary: #a1a1aa;
+  --color-text-tertiary: #71717a;
 
-  --color-border: #2a2a2e;
-  --color-border-strong: #3a3a42;
+  --color-border: #27272a;
+  --color-border-strong: #3f3f46;
 
-  --color-primary: #6366f1;
-  --color-primary-hover: #818cf8;
+  --color-primary: #7c7afb;
+  --color-primary-hover: #9492fc;
   --color-primary-text: #ffffff;
 
-  --color-user-bubble: #4f46e5;
+  --color-user-bubble: #6c6af8;
   --color-user-bubble-text: #ffffff;
-  --color-assistant-bubble: #2a2a2e;
-  --color-assistant-bubble-text: #ececf1;
+  --color-assistant-bubble: #1c1c22;
+  --color-assistant-bubble-text: #f4f4f6;
 
-  --color-code-bg: #11111b;
+  --color-code-bg: #0e0e16;
   --color-danger: #f87171;
   --color-success: #34d399;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.5), 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-bubble: 0 1px 3px rgba(0,0,0,0.4);
+  --shadow-bubble-self: 0 2px 8px rgba(108,106,248,0.35);
 }
 
 /* ---------------- Reset ---------------- */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html,
-body,
-#app {
-  height: 100%;
-}
+html, body, #app { height: 100%; }
 
 body {
   font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'PingFang SC', 'Microsoft YaHei', sans-serif;
-  font-size: 14px;
+    'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
+    'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC',
+    sans-serif;
+  font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--color-text-primary);
   background: var(--color-bg);
@@ -126,9 +122,7 @@ body {
   transition: var(--transition-theme);
 }
 
-#app {
-  width: 100%;
-}
+#app { width: 100%; }
 
 button {
   font-family: inherit;
@@ -145,48 +139,27 @@ textarea {
   color: inherit;
 }
 
-a {
-  color: var(--color-primary);
-  text-decoration: none;
-}
+a { color: var(--color-primary); text-decoration: none; }
 
 /* ---------------- 滚动条 ---------------- */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong) transparent;
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
-  border-radius: var(--radius-full);
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-tertiary);
-}
+* { scrollbar-width: thin; scrollbar-color: var(--color-border-strong) transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius-full); }
+*::-webkit-scrollbar-thumb:hover { background: var(--color-text-tertiary); }
 
 /* ---------------- 动画 ---------------- */
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* ---------------- 全局交互（阶段6.5+6.6） ---------------- */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---------------- 全局交互 ---------------- */
 button:active:not(:disabled) {
   transform: scale(0.97);
   transition: var(--btn-transition);
@@ -197,7 +170,7 @@ button:active:not(:disabled) {
   outline-offset: 2px;
 }
 
-/* ---------------- 骨架屏 shimmer（阶段6.4） ---------------- */
+/* ---------------- 骨架屏 shimmer ---------------- */
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -212,7 +185,5 @@ button:active:not(:disabled) {
 
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 768px) {
-  .chat__bubble {
-    max-width: 92%;
-  }
+  .chat__bubble { max-width: 92%; }
 }
