@@ -203,7 +203,10 @@ async function handleRemove(id: string, e: Event): Promise<void> {
 }
 
 .sidebar__footer {
-  padding: var(--spacing-md);
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 var(--spacing-md);
   border-top: 1px solid var(--color-border);
 }
 

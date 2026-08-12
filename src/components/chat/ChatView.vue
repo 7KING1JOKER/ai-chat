@@ -366,9 +366,10 @@ watch(
 
 .chat__input {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--spacing-md);
-  padding: var(--spacing-md);
+  min-height: 52px;
+  padding: var(--spacing-sm) var(--spacing-md);
   border-top: 1px solid var(--color-border);
 }
 
