@@ -1,13 +1,28 @@
 <script setup lang="ts">
 import { useStorage } from '@vueuse/core'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import ModelConfigDialog from '@/components/settings/ModelConfigDialog.vue'
 import type { ModelConfig } from '@/types/model-config'
+import { MODEL_PRESETS } from '@/types/model-config'
 
 /** 用户配置的模型列表 */
 const configs = useStorage<ModelConfig[]>('ai-chat-model-configs', [])
 /** 当前选中的模型（存 modelId） */
+
+// 首次使用：无配置时自动预填 DeepSeek V4 Pro（apiKey 为空，走代理 fallback）
+onMounted(() => {
+  if (configs.value.length === 0) {
+    const dsPreset = MODEL_PRESETS.find((p) => p.modelId === 'deepseek-v4-pro')
+    if (dsPreset) {
+      configs.value = [{
+        id: crypto.randomUUID(),
+        ...dsPreset,
+        apiKey: '',
+      }]
+    }
+  }
+})
 const modelId = useStorage<string>('ai-chat-model', 'deepseek-v4-pro')
 
 const showDialog = ref(false)
