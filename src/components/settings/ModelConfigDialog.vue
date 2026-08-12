@@ -204,9 +204,9 @@ function cancelEdit(): void {
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  width: 480px;
+  width: 520px;
   max-width: calc(100vw - 2rem);
-  max-height: 80vh;
+  max-height: 85vh;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-lg, 0 8px 32px rgba(0, 0, 0, 0.2));
@@ -233,6 +233,7 @@ function cancelEdit(): void {
   display: flex;
   align-items: center;
   justify-content: center;
+  border: none;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
 }
@@ -338,6 +339,7 @@ function cancelEdit(): void {
   font-size: 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
+  background: var(--color-bg);
   color: var(--color-text-secondary);
   transition: var(--transition-theme);
 }
@@ -370,15 +372,25 @@ function cancelEdit(): void {
 .config-form {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: var(--spacing-lg);
 }
 
 .config-form__field {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
   color: var(--color-text-secondary);
+}
+
+.config-form__field span:first-child {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-tertiary);
+  margin-bottom: 2px;
 }
 
 .config-form__field--checkbox {
@@ -388,13 +400,18 @@ function cancelEdit(): void {
 }
 
 .config-form__input {
-  padding: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text-primary);
   font-family: var(--font-mono, monospace);
   font-size: 12px;
+}
+
+.config-form__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
 }
 
 .config-form__key-row {

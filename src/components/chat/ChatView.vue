@@ -119,9 +119,9 @@ watch(
             <span class="chat__typing-dot" style="animation-delay:0.4s" />
           </div>
 
-          <!-- assistant 消息使用 Markdown 渲染（含代码高亮 + 复制按钮） -->
+          <!-- assistant 消息使用 Markdown 渲染（不含空的占位消息） -->
           <MarkdownRenderer
-            v-if="msg.role === 'assistant'"
+            v-if="msg.role === 'assistant' && (msg.content || msg.reasoning)"
             :content="msg.content"
             :is-streaming="isLoading && msg.id === messages[messages.length - 1]?.id"
           />

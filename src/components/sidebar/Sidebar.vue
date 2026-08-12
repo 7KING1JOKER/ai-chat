@@ -104,6 +104,7 @@ async function handleRemove(id: string, e: Event): Promise<void> {
   justify-content: center;
   width: 28px;
   height: 28px;
+  border: none;
   border-radius: var(--radius-sm);
   font-size: 20px;
   line-height: 1;
@@ -145,6 +146,7 @@ async function handleRemove(id: string, e: Event): Promise<void> {
   gap: var(--spacing-sm);
   width: 100%;
   padding: var(--spacing-sm) var(--spacing-md);
+  border: none;
   border-radius: var(--radius-sm);
   text-align: left;
   color: var(--color-text-secondary);
